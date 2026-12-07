@@ -85,6 +85,15 @@ export class FreUndoStackManager {
         this.redoStack = []
     }
 
+    /**
+     * Drops every redo entry and keeps the undo history. For a change the application rolled back
+     * itself (with an undo): the rolled-back step must not come back with Redo.
+     */
+    public clearRedo() {
+        LOGGER.log("clearRedo")
+        this.redoStack = []
+    }
+
     public executeUndo(): FreDelta | undefined {
         this.inUndo = true // make sure incoming changes are stored on redo stack
         const delta = this.undoStack.pop()
