@@ -293,4 +293,30 @@ describe("Change and Undo Manager", () => {
         expect(undoStack.length).toBe(1);
         expect(unit.partlist.length).toBe(3);
     });
+
+    it("clearRedo drops the unit's redo entries and keeps its undo history", () => {
+        // two changes, the second undone (e.g. rolled back by the application), so it waits on the redo stack
+        FREON.astChanger.change(() => {
+            unit.prim = "first";
+        });
+        FREON.astChanger.change(() => {
+            unit.prim = "rolled back";
+        });
+        manager.executeUndo(unit);
+        const undoStack: FreDelta[] = getUndoStackPerUnit(manager, unit);
+        const redoStack: FreDelta[] = getRedoStackPerUnit(manager, unit);
+        expect(redoStack.length).toBe(1);
+
+        manager.clearRedo(unit);
+
+        // nothing to redo: the rolled-back change can't come back
+        expect(getRedoStackPerUnit(manager, unit).length).toBe(0);
+        expect(manager.nextRedoAsText(unit)).toBe("nothing left to redo");
+        expect(manager.executeRedo(unit)).toBeUndefined();
+        expect(unit.prim).toBe("first");
+        // the earlier change can still be undone
+        expect(undoStack.length).toBe(1);
+        manager.executeUndo(unit);
+        expect(unit.prim).toBe("myPrimText");
+    });
 });

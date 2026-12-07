@@ -82,6 +82,17 @@ export class FreUndoManager {
         this.modelUndoManager.cleanStacks();
     }
 
+    /**
+     * Drops the redo entries of `unit` (default: the current unit; with no unit, the model's) and keeps
+     * its undo history. Use after rolling back a failed change with an undo, so Redo can't restore it.
+     */
+    public clearRedo(unit?: FreModelUnit) {
+        if (unit === undefined) {
+            unit = this.currentUnit
+        }
+        this.getUndoStackManager(unit ?? undefined).clearRedo();
+    }
+
     public nextUndoAsText(unit?: FreModelUnit): string {
         if (unit === undefined) {
             unit = this.currentUnit
