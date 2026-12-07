@@ -293,4 +293,39 @@ describe("Change and Undo Manager", () => {
         expect(undoStack.length).toBe(1);
         expect(unit.partlist.length).toBe(3);
     });
+
+    it("a new change after an undo clears the redo stack, so Redo can't overwrite it", () => {
+        FREON.astChanger.change(() => {
+            unit.prim = "A";
+        });
+        manager.executeUndo(unit);
+        expect(getRedoStackPerUnit(manager, unit).length).toBe(1);
+
+        // a new edit: the undone change can no longer be redone
+        FREON.astChanger.change(() => {
+            unit.prim = "B";
+        });
+        expect(getRedoStackPerUnit(manager, unit).length).toBe(0);
+        expect(manager.executeRedo(unit)).toBeUndefined();
+        expect(unit.prim).toBe("B");
+    });
+
+    it("a redo keeps the other entries on the redo stack", () => {
+        FREON.astChanger.change(() => {
+            unit.prim = "A";
+        });
+        FREON.astChanger.change(() => {
+            unit.prim = "B";
+        });
+        manager.executeUndo(unit);
+        manager.executeUndo(unit);
+        expect(unit.prim).toBe("myPrimText");
+        expect(getRedoStackPerUnit(manager, unit).length).toBe(2);
+
+        manager.executeRedo(unit);
+        expect(unit.prim).toBe("A");
+        expect(getRedoStackPerUnit(manager, unit).length).toBe(1);
+        manager.executeRedo(unit);
+        expect(unit.prim).toBe("B");
+    });
 });
