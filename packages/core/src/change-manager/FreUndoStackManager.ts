@@ -32,6 +32,7 @@ export class FreUndoStackManager {
     private ignoreTransaction = false;
     private currentTransaction: FreTransactionDelta
     private inUndo: boolean = false
+    private inRedo: boolean = false // the change being recorded is a redo, not a new change
     private undoManager: FreUndoManager
 
     constructor(undoManager: FreUndoManager, unit: FreModelUnit) {
@@ -54,7 +55,7 @@ export class FreUndoStackManager {
         if (notNullOrUndefined(this.currentTransaction) && !this.ignoreTransaction) {
             LOGGER.log(`SEND DELTA and PUSH UNDO`)
             if (!this.inUndo) {
-                this.undoStack.push(this.currentTransaction)
+                this.pushUndo(this.currentTransaction)
             }
             if (notNullOrUndefined(FREON.deltaClient)) {
                 if (this.currentTransaction instanceof FreTransactionDelta) {
@@ -100,9 +101,26 @@ export class FreUndoStackManager {
         const delta = this.redoStack.pop()
         LOGGER.log(`executeRedo for unit: '${this.changeSource.name}', delta '${delta?.toString()}`)
         if (!!delta) {
-            this.reverseDelta(delta)
+            this.inRedo = true // the redone change goes on the undo stack, but keeps the rest of the redo stack
+            try {
+                this.reverseDelta(delta)
+            } finally {
+                this.inRedo = false
+            }
         }
         return delta
+    }
+
+    /**
+     * Records a change on the undo stack. A new change (not a redo) clears the redo stack, as in any
+     * editor: the undone changes were made on a model that no longer exists, and redoing one would
+     * overwrite the new change.
+     */
+    private pushUndo(delta: FreDelta) {
+        this.undoStack.push(delta)
+        if (!this.inRedo) {
+            this.redoStack = []
+        }
     }
 
     public addDelta(delta: FreDelta) {
@@ -129,7 +147,7 @@ export class FreUndoStackManager {
             this.currentTransaction.internalDeltas.push(delta);
             // LOGGER.log("IN TRANSACTION added undo for " + delta.owner.freLanguageConcept() + "[" + delta.propertyName + "]");
         } else {
-            this.undoStack.push(delta);
+            this.pushUndo(delta);
             LOGGER.error("ERROR NO TRANSACTION: added undo for " + delta.owner.freLanguageConcept() + "[" + delta.propertyName + "]");
         }
     }
