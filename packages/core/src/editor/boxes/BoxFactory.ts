@@ -456,7 +456,7 @@ export class BoxFactory {
 
         // 2. Apply the other arguments in case they have changed
         result.placeholder = placeHolder;
-        result.getOptions = getOptions;
+        result.setOptionsProvider(getOptions);
         result.getSelectedOption = getSelectedOption;
         result._innerSelectOption = selectOption;
         FreUtils.initializeObject(result, initializer);
@@ -482,7 +482,7 @@ export class BoxFactory {
 
         // 2. Apply the other arguments in case they have changed
         result.placeholder = placeHolder;
-        result.getOptions = getOptions;
+        result.setOptionsProvider(getOptions);
         result.getSelectedOption = getSelectedOption;
         result._innerSelectOption = selectOption;
         FreUtils.initializeObject(result, initializer);
