@@ -75,8 +75,9 @@ export function moveListElement(
         FREON.astChanger.change(() => {
             const tmpProp = property[oldIndex];
             property.splice(oldIndex, 1);
-            // Make sure the item is added at the correct index
-            if (targetIndex > 0) {
+            // The item goes just before the one it was dropped on. Removing it first shifts the
+            // items after it up by one, so only a move down needs the target index adjusted.
+            if (oldIndex < targetIndex) {
                 targetIndex -= 1;
             }
             property.splice(targetIndex, 0, tmpProp);
