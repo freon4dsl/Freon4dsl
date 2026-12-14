@@ -50,12 +50,16 @@ skip SINGLE_LINE_COMMENT = "//[^\\\\r\\\\n]*" ;
 skip MULTI_LINE_COMMENT = "/\\\\*[^*]*\\\\*+(?:[^*/][^*]*\\\\*+)*/" ;
 
 // the predefined basic types
-leaf identifier        = "\\\`[a-zA-Z0-9-_~!@#$%^&*()+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/][a-zA-Z0-9-_~!@#$%^&*()\\\\\\\\+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/ ]*\\\`" ;
+/* any text between backticks, in any script; the writer escapes backslash, backtick, and newline */
+leaf identifier        = '\\\`' "[^\\\`\\\\\\\\]*(\\\\\\\\.[^\\\`\\\\\\\\]*)*" '\\\`' ;
 /* see https://stackoverflow.com/questions/37032620/regex-for-matching-a-string-literal-in-java */
 leaf optStringLiteral  = "<no-value>" | stringLiteral ;
 leaf stringLiteral     = '"' "[^\\\\"\\\\\\\\]*(\\\\\\\\.[^\\\\"\\\\\\\\]*)*" '"' ;
-leaf optNumberLiteral  = "<no-value>" | numberLiteral;
-leaf numberLiteral     = "[0-9]+";
+/* A number is a rule, not a leaf, so a minus sign belongs to it only where a number is
+   expected: a leaf "-?[0-9]+" would also take the "-3" out of "5-3" in a binary expression. */
+optNumberLiteral       = '<no-value>' | numberLiteral ;
+numberLiteral          = '-'? numberDigits ;
+leaf numberDigits      = "[0-9]+";
 leaf optBooleanLiteral = "<no-value>" | booleanLiteral;
 leaf booleanLiteral    = 'false' | 'true';
 
@@ -111,12 +115,16 @@ skip SINGLE_LINE_COMMENT = "//[^\\\\r\\\\n]*" ;
 skip MULTI_LINE_COMMENT = "/\\\\*[^*]*\\\\*+(?:[^*/][^*]*\\\\*+)*/" ;
 
 // the predefined basic types
-leaf identifier        = "\\\`[a-zA-Z0-9-_~!@#$%^&*()+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/][a-zA-Z0-9-_~!@#$%^&*()\\\\\\\\+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/ ]*\\\`" ;
+/* any text between backticks, in any script; the writer escapes backslash, backtick, and newline */
+leaf identifier        = '\\\`' "[^\\\`\\\\\\\\]*(\\\\\\\\.[^\\\`\\\\\\\\]*)*" '\\\`' ;
 /* see https://stackoverflow.com/questions/37032620/regex-for-matching-a-string-literal-in-java */
 leaf optStringLiteral  = "<no-value>" | stringLiteral ;
 leaf stringLiteral     = '"' "[^\\\\"\\\\\\\\]*(\\\\\\\\.[^\\\\"\\\\\\\\]*)*" '"' ;
-leaf optNumberLiteral  = "<no-value>" | numberLiteral;
-leaf numberLiteral     = "[0-9]+";
+/* A number is a rule, not a leaf, so a minus sign belongs to it only where a number is
+   expected: a leaf "-?[0-9]+" would also take the "-3" out of "5-3" in a binary expression. */
+optNumberLiteral       = '<no-value>' | numberLiteral ;
+numberLiteral          = '-'? numberDigits ;
+leaf numberDigits      = "[0-9]+";
 leaf optBooleanLiteral = "<no-value>" | booleanLiteral;
 leaf booleanLiteral    = 'false' | 'true';
 
@@ -173,12 +181,16 @@ skip SINGLE_LINE_COMMENT = "//[^\\\\r\\\\n]*" ;
 skip MULTI_LINE_COMMENT = "/\\\\*[^*]*\\\\*+(?:[^*/][^*]*\\\\*+)*/" ;
 
 // the predefined basic types
-leaf identifier        = "\\\`[a-zA-Z0-9-_~!@#$%^&*()+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/][a-zA-Z0-9-_~!@#$%^&*()\\\\\\\\+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/ ]*\\\`" ;
+/* any text between backticks, in any script; the writer escapes backslash, backtick, and newline */
+leaf identifier        = '\\\`' "[^\\\`\\\\\\\\]*(\\\\\\\\.[^\\\`\\\\\\\\]*)*" '\\\`' ;
 /* see https://stackoverflow.com/questions/37032620/regex-for-matching-a-string-literal-in-java */
 leaf optStringLiteral  = "<no-value>" | stringLiteral ;
 leaf stringLiteral     = '"' "[^\\\\"\\\\\\\\]*(\\\\\\\\.[^\\\\"\\\\\\\\]*)*" '"' ;
-leaf optNumberLiteral  = "<no-value>" | numberLiteral;
-leaf numberLiteral     = "[0-9]+";
+/* A number is a rule, not a leaf, so a minus sign belongs to it only where a number is
+   expected: a leaf "-?[0-9]+" would also take the "-3" out of "5-3" in a binary expression. */
+optNumberLiteral       = '<no-value>' | numberLiteral ;
+numberLiteral          = '-'? numberDigits ;
+leaf numberDigits      = "[0-9]+";
 leaf optBooleanLiteral = "<no-value>" | booleanLiteral;
 leaf booleanLiteral    = 'false' | 'true';
 
@@ -234,12 +246,16 @@ skip SINGLE_LINE_COMMENT = "//[^\\\\r\\\\n]*" ;
 skip MULTI_LINE_COMMENT = "/\\\\*[^*]*\\\\*+(?:[^*/][^*]*\\\\*+)*/" ;
 
 // the predefined basic types
-leaf identifier        = "\\\`[a-zA-Z0-9-_~!@#$%^&*()+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/][a-zA-Z0-9-_~!@#$%^&*()\\\\\\\\+={\\\\[}\\\\]|\\:;\\\\"'<>,.?/ ]*\\\`" ;
+/* any text between backticks, in any script; the writer escapes backslash, backtick, and newline */
+leaf identifier        = '\\\`' "[^\\\`\\\\\\\\]*(\\\\\\\\.[^\\\`\\\\\\\\]*)*" '\\\`' ;
 /* see https://stackoverflow.com/questions/37032620/regex-for-matching-a-string-literal-in-java */
 leaf optStringLiteral  = "<no-value>" | stringLiteral ;
 leaf stringLiteral     = '"' "[^\\\\"\\\\\\\\]*(\\\\\\\\.[^\\\\"\\\\\\\\]*)*" '"' ;
-leaf optNumberLiteral  = "<no-value>" | numberLiteral;
-leaf numberLiteral     = "[0-9]+";
+/* A number is a rule, not a leaf, so a minus sign belongs to it only where a number is
+   expected: a leaf "-?[0-9]+" would also take the "-3" out of "5-3" in a binary expression. */
+optNumberLiteral       = '<no-value>' | numberLiteral ;
+numberLiteral          = '-'? numberDigits ;
+leaf numberDigits      = "[0-9]+";
 leaf optBooleanLiteral = "<no-value>" | booleanLiteral;
 leaf booleanLiteral    = 'false' | 'true';
 

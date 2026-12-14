@@ -48,12 +48,16 @@ skip SINGLE_LINE_COMMENT = "//[^\\\\r\\\\n]*" ;
 skip MULTI_LINE_COMMENT = "/\\\\*[^*]*\\\\*+(?:[^*/][^*]*\\\\*+)*/" ;
 
 // the predefined basic types
-leaf identifier        = "\\\`[a-zA-Z0-9-_~!@#$%^&*()+={\\\\[}\\\\]|\\\:;\\\\"'<>,.?/][a-zA-Z0-9-_~!@#$%^&*()\\\\\\\\+={\\\\[}\\\\]|\\\:;\\\\"'<>,.?/ ]*\\\`" ;
+/* any text between backticks, in any script; the writer escapes backslash, backtick, and newline */
+leaf identifier        = '\\\`' "[^\\\`\\\\\\\\]*(\\\\\\\\.[^\\\`\\\\\\\\]*)*" '\\\`' ;
 /* see https://stackoverflow.com/questions/37032620/regex-for-matching-a-string-literal-in-java */
 leaf optStringLiteral  = "<no-value>" | stringLiteral ;
 leaf stringLiteral     = '"' "[^\\\\"\\\\\\\\]*(\\\\\\\\.[^\\\\"\\\\\\\\]*)*" '"' ;
-leaf optNumberLiteral  = "<no-value>" | numberLiteral;
-leaf numberLiteral     = "[0-9]+";
+/* A number is a rule, not a leaf, so a minus sign belongs to it only where a number is
+   expected: a leaf "-?[0-9]+" would also take the "-3" out of "5-3" in a binary expression. */
+optNumberLiteral       = '<no-value>' | numberLiteral ;
+numberLiteral          = '-'? numberDigits ;
+leaf numberDigits      = "[0-9]+";
 leaf optBooleanLiteral = "<no-value>" | booleanLiteral;
 leaf booleanLiteral    = '${this.falseValue}' | '${this.trueValue}';
 
@@ -86,6 +90,10 @@ leaf booleanLiteral    = '${this.falseValue}' | '${this.trueValue}';
         );
 
         handlerRegistration += `super.registerFor('${refRuleName}', (n: SpptDataNodeInfo, c: KtList<object>, s: Sentence) => this.transform${refRuleName}(n, c, s));`
+        // A number (or <no-value>) is read as its text, as when it was a leaf; whitespace between the
+        // minus sign and the digits is dropped.
+        handlerRegistration += `super.registerFor('numberLiteral', (n: SpptDataNodeInfo, c: KtList<object>, s: Sentence) => this.numberText(n.node, s));`
+        handlerRegistration += `super.registerFor('optNumberLiteral', (n: SpptDataNodeInfo, c: KtList<object>, s: Sentence) => this.numberText(n.node, s));`
 
         const imports = new Imports(relativePath)
         imports.core = new Set([Names.FreParseLocation, Names.FreNamedNode, Names.FreNode, Names.FreNodeReference, Names.FreOwnerDescriptor])
@@ -171,6 +179,14 @@ leaf booleanLiteral    = '${this.falseValue}' | '${this.trueValue}';
             }
             
             /**
+             * The text of a number (an optional minus sign and digits) or of <no-value>, as when it was
+             * a leaf, without whitespace between the minus sign and the digits.
+             */
+            private numberText(node: SpptDataNode, sentence: Sentence): string {
+                return sentence.textAt(node.startPosition, node.nextInputNoSkip - node.startPosition).replace(/\\s+/g, "");
+            }
+
+            /**
              * Generic method to transform lists of primitive values
              */
             public ${internalTransformPrimList}<T extends string | number | boolean>(
@@ -208,8 +224,7 @@ leaf booleanLiteral    = '${this.falseValue}' | '${this.trueValue}';
                         return inner.replace(/\\\\(["\\\\n])/g, (_match: string, char: string) => (char === "n" ? "\\n" : char)) as T;
                     }
                     case PrimValueType.identifier:
-                        // todo make sure we remove only the outer quotes
-                        return element.replace(/\`/g, "") as T;
+                        return this.unquoteIdentifier(element) as T;
                     case PrimValueType.boolean:
                         // Compare with the language's true keyword (default "true"), case-insensitively.
                         return (element.toLowerCase() === ${JSON.stringify(this.trueValue.toLowerCase())}) as T;
@@ -218,6 +233,14 @@ leaf booleanLiteral    = '${this.falseValue}' | '${this.trueValue}';
                 }
             }
             
+            /**
+             * Removes only the outer backticks of an identifier, then undoes the writer's escapes (backslash, backtick, newline).
+             */
+            public unquoteIdentifier(element: string): string {
+                const inner: string = element.length >= 2 && element.startsWith("\`") && element.endsWith("\`") ? element.slice(1, -1) : element;
+                return inner.replace(/\\\\([\`\\\\n])/g, (_match: string, char: string) => (char === "n" ? "\\n" : char));
+            }
+
             /**
              * Generic method to transform lists of parts.
              */
@@ -261,9 +284,7 @@ leaf booleanLiteral    = '${this.falseValue}' | '${this.trueValue}';
                 let pathname: string[] = [];
                 for (const child of children.asJsReadonlyArrayView()) {
                     if (child !== null && child !== undefined && (typeof child === 'string' ? child !== '${this.refSeparator}' : false)) {
-                        // todo make sure we remove only the outer quotes
-                        const name = child.toString().replace(/\`/g, "") ;
-                        pathname.push(name);
+                        pathname.push(this.unquoteIdentifier(child.toString()));
                     }
                 }
                 return new ${tempReferenceClassName}(pathname, this.location(sentence, nodeInfo.node));

@@ -6,8 +6,8 @@ name: Freon CI
 on:
   push:
     branches: [ '**' ]
-#  pull_request:
-#    branches: [ '**' ]
+  pull_request:
+    branches: [ '**' ]
 
 jobs:
   build:
@@ -20,9 +20,9 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - uses: actions/checkout@v4.1.5
+    - uses: actions/checkout@v7.0.1
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4.0.2
+      uses: actions/setup-node@v7.2.0
       with:
         node-version: ${{ matrix.node-version }}
         # cache: 'npm'
