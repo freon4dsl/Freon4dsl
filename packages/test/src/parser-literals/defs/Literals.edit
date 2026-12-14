@@ -13,4 +13,11 @@ Literals ${name}
     texts ${texts separator[,]}
     count ${count}
     counts ${counts separator[,]}
+    ids ${ids separator[,]}
+    items ${items vertical terminator[;]}
+    chosen ${chosen}
+]}
+
+Item {[
+item ${name}
 ]}
