@@ -14,6 +14,9 @@ export abstract class AbstractPropertyWrapperBox extends AbstractExternalBox {
         super(externalComponentName, node, role);
         this.propertyName = propertyName;
         this._childBox = childBox;
+        // As every other box with children does, so that walking up the box tree (isBoxInTree, root,
+        // nextLeafRight/Left, selectParent) passes through the wrapper instead of stopping at its child.
+        this._childBox.parent = this;
         this.propertyClassifierName = FreLanguage.getInstance().classifierProperty(
             node.freLanguageConcept(),
             propertyName,
