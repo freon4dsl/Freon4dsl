@@ -31,6 +31,16 @@ export class SelectBox extends AbstractChoiceBox {
         this._innerSelectOption = selectOption;
     }
     
+    /**
+     * Replaces the function that lists the options, as BoxFactory does when it reuses a cached box.
+     * Assigning `getOptions` instead would leave the first function in place, and with it whatever
+     * that function holds (in Svelte, the component that drew the box and its elements), and would
+     * skip removing duplicate options.
+     */
+    setOptionsProvider(getOptions: (editor: FreEditor) => SelectOption[]): void {
+        this.getAllOptions = getOptions;
+    }
+
     getOptions(editor: FreEditor): SelectOption[] {
         // console.log("Options for " + this.node.freLanguageConcept() + this.getAllOptions(editor).map(opt => {
         //     opt.label
