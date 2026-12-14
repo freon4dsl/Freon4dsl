@@ -1,7 +1,7 @@
 <script lang="ts">
     import { TEXTDROPDOWN_LOGGER } from "./ComponentLoggers.js"
     import {
-        componentId, computeInputWidth, deleteSelectionFromInput,
+        componentId, requestInputWidth, deleteSelectionFromInput,
         type FreComponentProps,
         getSelectedTextFromInput, insertAtSelectionInInput,
         resetCaretPosition,
@@ -259,7 +259,8 @@
         // do not yet have a value. Therefore, it is not useful to call this function from onMount!
         if (!!widthSpan && !!inputElement) {
             LOGGER.log(`setInputWidth for ${box?.id}`);
-            inputWidth = computeInputWidth(text, placeholder, widthSpan);
+            // Batched with every other input asking in this turn: one layout, not one per input.
+            requestInputWidth(text, placeholder, widthSpan, (width) => (inputWidth = width));
         }
     }
     /*********************************************************************
